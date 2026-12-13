@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linux Essentials practice set</title>
+<style>
+:root{
+  --bg:#f5f1ea;--surface:#fff;--ink:#231e14;--muted:#6b6252;--line:#d9d0c0;
+  --accent:#b45309;--accent-ink:#fff;--ok:#12703a;--ok-bg:#e1f4e8;--bad:#a4281e;--bad-bg:#fbe5e2;--zone:#faf7f1;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16130d;--surface:#201b12;--ink:#f1eadc;--muted:#b3a98f;--line:#3a3222;
+    --accent:#fbbf24;--accent-ink:#231a00;--ok:#6fd49a;--ok-bg:#16352a;--bad:#ff9a8f;--bad-bg:#40201d;--zone:#29231a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16130d;--surface:#201b12;--ink:#f1eadc;--muted:#b3a98f;--line:#3a3222;
+  --accent:#fbbf24;--accent-ink:#231a00;--ok:#6fd49a;--ok-bg:#16352a;--bad:#ff9a8f;--bad-bg:#40201d;--zone:#29231a;
+  color-scheme:dark;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Iowan Old Style","Times New Roman",serif}
+main{max-width:900px;margin:0 auto;padding:24px 16px 56px}
+h1{font:700 1.6rem/1.2 "Trebuchet MS","Segoe UI",system-ui,sans-serif;margin:0 0 4px}
+h2{font:700 1.05rem/1.3 "Trebuchet MS","Segoe UI",system-ui,sans-serif;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.tab{flex:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);font:700 .88rem "Trebuchet MS","Segoe UI",system-ui,sans-serif;padding:8px 14px;border-radius:6px;min-height:42px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:18px}
+.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.zone{background:var(--zone);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:.92rem}
+.zone b{display:block;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+td code{font-size:.82em;word-break:break-word}
+ol.req{margin:8px 0 0;padding-left:22px}
+ol.req li{margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-size:.93rem}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+th{background:var(--zone);font-weight:700}
+select{width:100%;min-height:40px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:6px 8px}
+select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+td.right select{border-color:var(--ok);background:var(--ok-bg)}
+td.wrong select{border-color:var(--bad);background:var(--bad-bg)}
+.mark{display:block;font-size:.78rem;margin-top:3px;min-height:1em}
+td.right .mark{color:var(--ok)}
+td.wrong .mark{color:var(--bad)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn{font:700 .95rem "Trebuchet MS","Segoe UI",system-ui,sans-serif;min-height:42px;padding:8px 18px;border-radius:6px;border:1px solid var(--accent);cursor:pointer}
+.primary{background:var(--accent);color:var(--accent-ink)}
+.secondary{background:transparent;color:var(--accent)}
+.score{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:700}
+.rev[hidden],.q[hidden]{display:none}
+.exp{margin:0;padding-left:20px}
+.exp li{margin-bottom:8px}
+.board{padding:14px 18px}
+.board .big{font:700 1.5rem/1.2 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+.board .big small{font-size:.9rem;font-weight:400;color:var(--muted)}
+.bar{position:relative;height:12px;background:var(--line);border-radius:6px;margin:10px 0 6px}
+.fill{height:100%;background:var(--accent);border-radius:6px;transition:width .3s}
+.fill.pass{background:var(--ok)}
+.mk{position:absolute;left:80%;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font:.82rem "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+.chip{border:1px solid var(--line);background:var(--zone);border-radius:14px;padding:3px 10px}
+.chip.full{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.note{font-size:.82rem;color:var(--muted);margin:8px 0 0}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.homebar{margin-bottom:14px}
+.disclaimer{max-width:640px;margin:32px auto 0;padding:0 8px;font:.78rem/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--muted);text-align:center}
+@media (max-width:620px){.zones{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="homebar"><a class="btn secondary" id="homeLink" href="https://cybit-prof.github.io">&larr; Home</a></div>
+  <h1>Linux Essentials practice questions</h1>
+  <p class="sub">Sixteen question types covering topics of the LPI Linux Essentials.  Pick a tab, answer every drop-down, then check your work.</p>
+  <div class="panel board" id="board" role="status" aria-live="polite"></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="qs"></div>
+  <p class="disclaimer">This site is an independent educational resource. It is not affiliated with, sponsored by, or endorsed by LPI. LPI Linux Essentials is a trademark of Linux Professional Institute, Inc. All other trademarks belong to their respective owners.</p>
+</main>
+
+<script>
+(function(){
+  var PKG=["apt","dpkg","dnf","rpm","zypper","apk","pip"],
+      LIC=["Copyleft","Permissive license","GPL","Creative Commons","Proprietary software","Digital sovereignty","Shareware"],
+      USE=["Password manager","Multi-factor authentication","Passkeys","HTTPS","Storage encryption","Container","Virtual machine"],
+      CLI=["echo","history","export","type","man","PATH","chmod"],
+      PTH=[".","..","~","Absolute path","ls -a","find","mv"],
+      FM=["touch","mkdir","rmdir","cp","mv","rm","cat"],
+      AR=["tar -c","tar -x","tar -t","gzip","zip","bzip2","xz"],
+      RD=[">",">>","|","2>","grep","sort","wc -l","uniq"],
+      DEV=["/dev/sda","/dev/nvme0n1","/dev/null","/dev/zero","/dev/urandom","/boot","/proc"],
+      PR=["ps","top","free","systemctl status","journalctl","dmesg","df"],
+      NET=["ip addr show","ip route show","ss","ping","host","/etc/resolv.conf","/etc/hosts"],
+      SSH=["ssh","scp","ssh-keygen","~/.ssh/authorized_keys","sudo","su","telnet"],
+      UG=["/etc/passwd","/etc/shadow","/etc/group","useradd","passwd","id","chown"],
+      WHO=["alice","staff","root"];
+
+  var Q=[
+  {tab:"Distributions & packages",obj:"011.1 / 011.2 Distributions and package management",time:"4–6 min",
+   intro:'<p>Match each situation to the <b>package tool</b>. One option is a distractor, and none is used twice.</p>',
+   cols:["Situation","Package tool"],
+   rows:[["Install software on Ubuntu or Debian with the high-level tool",[PKG,PKG[0]]],
+         ["Install a single <code>.deb</code> file with the low-level tool",[PKG,PKG[1]]],
+         ["Install software on RHEL, AlmaLinux or Rocky Linux",[PKG,PKG[2]]],
+         ["Install a single <code>.rpm</code> file with the low-level tool",[PKG,PKG[3]]],
+         ["Install software on openSUSE or SUSE Linux Enterprise",[PKG,PKG[4]]],
+         ["Install software on the lightweight Alpine Linux",[PKG,PKG[5]]]],
+   exp:["Debian-based systems (Debian, Ubuntu, Raspberry Pi OS) use <b>apt</b>, with <b>dpkg</b> underneath.","Enterprise Linux distributions use <b>dnf</b>, with <b>rpm</b> underneath.","SUSE-based systems use <b>zypper</b>, and Alpine uses <b>apk</b>.","<b>pip</b> is the distractor. It installs Python packages, not operating system packages."]},
+
+  {tab:"Open source licensing",obj:"011.3 Open source software and licensing",time:"4–6 min",
+   intro:'<p>Match each description to the correct <b>term</b>. One option is a distractor, and none is used twice.</p>',
+   cols:["Description","Term"],
+   rows:[["Derivative works must be distributed under the same license terms",[LIC,LIC[0]]],
+         ["Allows reuse, even in closed-source products, with minimal conditions (for example, BSD licenses)",[LIC,LIC[1]]],
+         ["The best-known copyleft license for software, from the Free Software Foundation",[LIC,LIC[2]]],
+         ["A family of licenses for open content such as photos, text and music",[LIC,LIC[3]]],
+         ["Software whose owner keeps the source code private and restricts its use",[LIC,LIC[4]]],
+         ["An organization’s ability to control its own digital infrastructure and data",[LIC,LIC[5]]]],
+   exp:["<b>Copyleft</b> licenses keep derivative works open.","<b>Permissive</b> licenses place few conditions on reuse.","The <b>GPL</b> is a copyleft license.","<b>Creative Commons</b> licenses apply to content rather than to software.","<b>Proprietary</b> software restricts access to its source code.","<b>Digital sovereignty</b> is the ability to decide about your own technology and data.","<b>Shareware</b> is the distractor. It is proprietary software that is free to try."]},
+
+  {tab:"Linux usage & security",obj:"011.4 Linux usage",time:"4–6 min",
+   intro:'<p>Match each need to the <b>best</b> concept. One option is a distractor, and none is used twice.</p>',
+   cols:["Need","Concept"],
+   rows:[["Keep a unique, strong password for every account",[USE,USE[0]]],
+         ["Require a second proof of identity, such as a code or hardware token",[USE,USE[1]]],
+         ["Replace the password with a public-key credential stored on the user’s device",[USE,USE[2]]],
+         ["Protect data in transit between a browser and a web server",[USE,USE[3]]],
+         ["Protect data on a lost laptop or USB drive",[USE,USE[4]]],
+         ["Package an application with its dependencies while sharing the host’s kernel",[USE,USE[5]]]],
+   exp:["A <b>password manager</b> removes the need to reuse or remember passwords.","<b>MFA</b> combines more than one kind of proof.","<b>Passkeys</b> use public-key cryptography instead of shared secrets.","<b>HTTPS</b> encrypts web traffic.","<b>Storage encryption</b> protects data at rest.","A <b>container</b> shares the host kernel.","<b>Virtual machine</b> is the distractor. A VM runs its own full guest operating system and kernel."]},
+
+  {tab:"Command line basics",obj:"012.1 / 012.2 Command line usage and documentation",time:"4–6 min",
+   intro:'<p>Match each purpose to the <b>command or variable</b>. One option is a distractor, and none is used twice.</p>',
+   cols:["Purpose","Command or variable"],
+   rows:[["Print text or the value of a variable",[CLI,CLI[0]]],
+         ["List the commands you entered earlier",[CLI,CLI[1]]],
+         ["Make a variable available to child processes",[CLI,CLI[2]]],
+         ["Show whether a name is a shell builtin, an alias or an executable file",[CLI,CLI[3]]],
+         ["Open the manual page for a command",[CLI,CLI[4]]],
+         ["Holds the list of directories searched for executable files",[CLI,CLI[5]]]],
+   exp:["<code>echo</code> prints its arguments.","<code>history</code> shows previous commands.","<code>export</code> puts a variable in the environment.","<code>type</code> identifies how the shell will interpret a name.","<code>man</code> shows manual pages. Many tools also accept <code>--help</code>.","<code>PATH</code> is a colon-separated list such as <code>/usr/bin:/bin</code>.","<b>chmod</b> is the distractor. It changes permissions."]},
+
+  {tab:"Paths & listing files",obj:"012.3 Files, directories and paths",time:"4–6 min",
+   intro:'<p>Match each description to the correct <b>path notation or command</b>. One option is a distractor, and none is used twice.</p>',
+   cols:["Description","Answer"],
+   rows:[["Refers to the current directory",[PTH,PTH[0]]],
+         ["Refers to the parent directory",[PTH,PTH[1]]],
+         ["Refers to the current user’s home directory",[PTH,PTH[2]]],
+         ["A path that begins at the root of the filesystem, such as <code>/etc/hosts</code>",[PTH,PTH[3]]],
+         ["Include hidden files, whose names start with a dot, in a directory listing",[PTH,PTH[4]]],
+         ["Search for files by name",[PTH,PTH[5]]]],
+   exp:["<code>.</code> is the current directory and <code>..</code> is its parent.","<code>~</code> expands to the home directory, usually <code>/home/username</code>.","An <b>absolute path</b> starts with <code>/</code>. A relative path starts from the current directory.","<code>ls -a</code> shows hidden files, and <code>ls -R</code> lists recursively.","<code>find</code> searches by name and other criteria.","<b>mv</b> is the distractor. It moves or renames files."]},
+
+  {tab:"File management",obj:"012.4 File and directory management",time:"4–6 min",
+   intro:'<p>Match each task to the <b>command</b>. One option is a distractor, and none is used twice. Remember that Linux file names are case-sensitive.</p>',
+   cols:["Task","Command"],
+   rows:[["Create an empty file or update a file’s timestamp",[FM,FM[0]]],
+         ["Create a new directory",[FM,FM[1]]],
+         ["Remove an empty directory",[FM,FM[2]]],
+         ["Copy a file",[FM,FM[3]]],
+         ["Rename or move a file",[FM,FM[4]]],
+         ["Delete a file",[FM,FM[5]]]],
+   exp:["<code>touch</code> creates files, and <code>mkdir</code> creates directories.","<code>rmdir</code> removes only empty directories. <code>rm -r</code> removes a directory and its contents.","<code>cp</code> copies, <code>mv</code> moves or renames, and <code>rm</code> deletes, with no recycle bin.","Wildcards such as <code>*.txt</code> let one command act on many files.","<b>cat</b> is the distractor. It displays file contents."]},
+
+  {tab:"Archives & compression",obj:"013.1 File archives and compression",time:"4–6 min",
+   intro:'<p>Match each task to the <b>command or option</b>. One option is a distractor, and none is used twice.</p>',
+   cols:["Task","Command or option"],
+   rows:[["Create a new tar archive",[AR,AR[0]]],
+         ["Extract files from a tar archive",[AR,AR[1]]],
+         ["List the contents of a tar archive without extracting it",[AR,AR[2]]],
+         ["Compress a single file into the <code>.gz</code> format",[AR,AR[3]]],
+         ["Create a <code>.zip</code> archive that also opens on Windows",[AR,AR[4]]],
+         ["Compress a file into the <code>.bz2</code> format",[AR,AR[5]]]],
+   exp:["<code>tar</code> bundles files: <code>-c</code> creates, <code>-x</code> extracts, <code>-t</code> lists, and <code>-f</code> names the archive.","<code>gzip</code>, <code>bzip2</code> and <code>xz</code> compress, and <code>tar -z</code>, <code>-j</code> and <code>-J</code> combine this with archiving.","<code>zip</code> and <code>unzip</code> handle the ZIP format.","<b>xz</b> is the distractor. It compresses to <code>.xz</code> and none of the tasks asks for that format."]},
+
+  {tab:"Redirection & text tools",obj:"013.2 Redirections and string processing",time:"5–8 min",
+   intro:'<p>Match each task to the <b>operator or command</b>. One option is a distractor, and none is used twice.</p>',
+   cols:["Task","Operator or command"],
+   rows:[["Send output to a file, replacing its contents",[RD,RD[0]]],
+         ["Append output to the end of a file",[RD,RD[1]]],
+         ["Pass the output of one command as the input of another",[RD,RD[2]]],
+         ["Send error messages (standard error) to a file",[RD,RD[3]]],
+         ["Show only the lines that match a pattern",[RD,RD[4]]],
+         ["Put lines in alphabetical order",[RD,RD[5]]],
+         ["Count the lines in a file",[RD,RD[6]]]],
+   exp:["<code>&gt;</code> overwrites, and <code>&gt;&gt;</code> appends.","<code>|</code> is a pipe. <code>2&gt;</code> redirects standard error.","<code>grep</code> filters lines. <code>grep -E</code> uses extended regular expressions.","<code>sort</code> orders lines, and <code>wc -l</code> counts them.","<b>uniq</b> is the distractor. It removes adjacent duplicate lines."]},
+
+  {tab:"Shell scripting",obj:"013.3 Shell scripting basics",time:"5–8 min",
+   intro:'<p>Answer each question about <b>Bash scripting</b>. Assume <code>name="Tux"</code> has been set where it is mentioned.</p>',
+   cols:["Question","Answer"],
+   rows:[["The first line <code>#!/bin/bash</code> of a script is called the",[["comment","shebang","variable"],"shebang"]],
+         ["Running <code>./backup.sh /home</code>, the variable <code>$1</code> contains",[["./backup.sh","/home","the number of arguments"],"/home"]],
+         ["Which condition tests that a regular file exists?",[["[ -d report.txt ]","[ -f report.txt ]","[ -z report.txt ]"],"[ -f report.txt ]"]],
+         ["<code>echo &quot;$name&quot;</code> prints",[["$name","Tux","name"],"Tux"]],
+         ["<code>echo '$name'</code> with single quotes prints",[["$name","Tux","name"],"$name"]],
+         ["A command exit status of 0 means",[["the command succeeded","the command failed","the command was not found"],"the command succeeded"]],
+         ["<code>for f in 1 2 3; do echo $f; done</code> prints",[["one line: 123","three lines: 1, 2 and 3","nothing"],"three lines: 1, 2 and 3"]]],
+   exp:["The <b>shebang</b> names the interpreter. Make the script executable with <code>chmod +x</code>.","<code>$1</code>, <code>$2</code> and so on hold the arguments.","<code>-f</code> tests for a regular file, and <code>-d</code> for a directory.","Double quotes expand variables, and single quotes don’t.","<code>$?</code> holds the exit status: 0 is success, and anything else is failure.","A <code>for</code> loop runs once per item in the list."]},
+
+  {tab:"Hardware & device files",obj:"014.2 Computer hardware and device access",time:"4–6 min",
+   intro:'<p>Match each description to the correct <b>device file or directory</b>. One option is a distractor, and none is used twice.</p>',
+   cols:["Description","Path"],
+   rows:[["The first SATA or SCSI disk",[DEV,DEV[0]]],
+         ["An NVMe solid-state drive",[DEV,DEV[1]]],
+         ["Discards everything written to it",[DEV,DEV[2]]],
+         ["Provides an endless stream of zero bytes",[DEV,DEV[3]]],
+         ["Provides random data",[DEV,DEV[4]]],
+         ["Holds the kernel and boot loader files",[DEV,DEV[5]]]],
+   exp:["Disks appear as <code>/dev/sda</code> and NVMe drives as <code>/dev/nvme0n1</code>. Partitions add a number.","<code>/dev/null</code>, <code>/dev/zero</code> and <code>/dev/urandom</code> are pseudo-devices.","<code>/boot</code> holds the kernel and boot loader files.","<b>/proc</b> is the distractor. It is a virtual filesystem showing process and kernel information."]},
+
+  {tab:"Processes & logs",obj:"014.3 Processes and log messages",time:"4–6 min",
+   intro:'<p>Match each task to the <b>command</b>. One option is a distractor, and none is used twice.</p>',
+   cols:["Task","Command"],
+   rows:[["Show a snapshot of the running processes",[PR,PR[0]]],
+         ["Watch processes live, sorted by resource use",[PR,PR[1]]],
+         ["Show used and free memory",[PR,PR[2]]],
+         ["Check whether a systemd service is running",[PR,PR[3]]],
+         ["Read log messages stored in the systemd journal",[PR,PR[4]]],
+         ["Display messages from the kernel ring buffer",[PR,PR[5]]]],
+   exp:["<code>ps</code> is a snapshot, and <code>top</code> updates continuously.","<code>free</code> reports memory.","<code>systemctl</code> starts, stops and queries services.","<code>journalctl</code> reads the journal, and <code>dmesg</code> shows kernel messages. Classic logs live in <code>/var/log</code>.","<b>df</b> is the distractor. It reports disk space."]},
+
+  {tab:"Network configuration",obj:"014.4 Network configuration",time:"4–6 min",
+   intro:'<p>Match each task to the <b>command or file</b>. One option is a distractor, and none is used twice.</p>',
+   cols:["Task","Command or file"],
+   rows:[["Show the IP addresses assigned to network interfaces",[NET,NET[0]]],
+         ["Show the routing table and default gateway",[NET,NET[1]]],
+         ["List open sockets and network connections",[NET,NET[2]]],
+         ["Test whether another host responds",[NET,NET[3]]],
+         ["Look up a host name using DNS",[NET,NET[4]]],
+         ["The file that lists the DNS servers the system queries",[NET,NET[5]]]],
+   exp:["<code>ip addr show</code> displays addresses, and <code>ip route show</code> displays routes.","<code>ss</code> shows sockets.","<code>ping</code> tests reachability, and <code>host</code> queries DNS.","<code>/etc/resolv.conf</code> lists the DNS servers.","<b>/etc/hosts</b> is the distractor. It holds local, static name-to-address mappings instead of DNS servers."]},
+
+  {tab:"SSH & elevated rights",obj:"015.1 Remote logins and elevated permissions",time:"4–6 min",
+   intro:'<p>Match each task to the <b>command or file</b>. One option is a distractor, and none is used twice.</p>',
+   cols:["Task","Command or file"],
+   rows:[["Log in to a remote machine securely",[SSH,SSH[0]]],
+         ["Copy a file to a remote machine over SSH",[SSH,SSH[1]]],
+         ["Generate an SSH key pair",[SSH,SSH[2]]],
+         ["The server-side file holding the public keys allowed to log in",[SSH,SSH[3]]],
+         ["Run one command with administrator privileges",[SSH,SSH[4]]],
+         ["Start a shell as another user, such as root",[SSH,SSH[5]]]],
+   exp:["<code>ssh</code> and <code>scp</code> encrypt the connection and the transfer.","<code>ssh-keygen</code> creates the key pair, and the public key goes into <code>~/.ssh/authorized_keys</code> on the server.","<code>sudo</code> elevates a single command, and <code>su</code> switches users.","<b>telnet</b> is the distractor. It sends everything, including passwords, unencrypted."]},
+
+  {tab:"Users & groups",obj:"015.2 User and group management",time:"4–6 min",
+   intro:'<p>Match each description to the <b>file or command</b>. One option is a distractor, and none is used twice.</p>',
+   cols:["Description","File or command"],
+   rows:[["Stores account names, user IDs, home directories and login shells",[UG,UG[0]]],
+         ["Stores password hashes and is readable only by root",[UG,UG[1]]],
+         ["Lists groups and their members",[UG,UG[2]]],
+         ["Create a new user account",[UG,UG[3]]],
+         ["Change a user’s password",[UG,UG[4]]],
+         ["Show a user’s UID and group memberships",[UG,UG[5]]]],
+   exp:["<code>/etc/passwd</code> is world-readable and holds account details, while <code>/etc/shadow</code> holds password hashes.","<code>/etc/group</code> defines groups, and <code>groupadd</code> creates one.","<code>useradd</code> creates accounts, and <code>passwd</code> sets passwords.","<code>id</code> shows IDs and groups, and <code>last</code> shows login history.","<b>chown</b> is the distractor. It changes file ownership."]},
+
+  {tab:"Permissions & ownership",obj:"015.3 Filesystem permissions and ownership",time:"5–8 min",
+   intro:'<p>The command <code>ls -l</code> shows this line: <code>-rw-r----- 1 alice staff 4096 Nov 12 notes.txt</code>. Answer each question.</p>',
+   cols:["Question","Answer"],
+   rows:[["Who owns the file?",[WHO,"alice"]],
+         ["Which group owns the file?",[WHO,"staff"]],
+         ["What can members of the group do?",[["Read only","Read and write","Read, write and execute"],"Read only"]],
+         ["What can everyone else (others) do?",[["Read only","Nothing","Write only"],"Nothing"]],
+         ["What is the octal mode?",[["644","640","750"],"640"]],
+         ["Which command gives the owner execute permission?",[["chmod g+x notes.txt","chmod u+x notes.txt","chown u+x notes.txt"],"chmod u+x notes.txt"]]],
+   exp:["The columns are the owner (<code>alice</code>) and the group (<code>staff</code>).","<code>rw-r-----</code> breaks down as owner read and write, group read only, others none.","Read is 4, write is 2 and execute is 1: owner 4+2=6, group 4, others 0, so <code>640</code>.","<code>chmod u+x</code> adds execute for the user (owner). <code>chown</code> changes ownership, not permissions."]},
+
+  {tab:"Special files & links",obj:"015.4 Special directories and files",time:"4–6 min",
+   intro:'<p>Answer each question about <b>temporary directories and symbolic links</b>.</p>',
+   cols:["Question","Answer"],
+   rows:[["What does the sticky bit on <code>/tmp</code> do?",[["Hides the files of other users","Lets only a file’s owner (or root) delete it","Prevents anyone from writing there"],"Lets only a file’s owner (or root) delete it"]],
+         ["Which command creates a symbolic link?",[["ln target linkname","ln -s target linkname","cp -s target linkname"],"ln -s target linkname"]],
+         ["What is the first character of a symbolic link’s line in <code>ls -l</code>?",[["l","s","-"],"l"]],
+         ["What happens if you delete a symbolic link with <code>rm</code>?",[["Only the link is removed","The target file is removed too","The target is moved to /tmp"],"Only the link is removed"]],
+         ["Which directory keeps temporary files across reboots?",[["/tmp","/var/tmp","/proc"],"/var/tmp"]],
+         ["Which command lists a directory itself instead of its contents?",[["ls -d","ls -R","ls -a"],"ls -d"]]],
+   exp:["With the <b>sticky bit</b>, shared directories such as <code>/tmp</code> let users delete only their own files.","<code>ln -s</code> creates a <b>symbolic link</b>, shown as <code>l</code> in listings.","Removing a link doesn’t touch its target.","<code>/tmp</code> may be cleared at reboot, while <code>/var/tmp</code> persists longer.","<code>ls -d</code> shows the directory entry itself."]}
+  ];
+
+  var tabs=document.getElementById("tabs"),qs=document.getElementById("qs"),state=[],confirming=false;
+
+  function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+
+  function shuffled(a){a=a.slice();for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[k];a[k]=t;}return a;}
+  function fillOptions(s,list){
+    s.innerHTML="";
+    s.appendChild(new Option("Select…",""));
+    shuffled(list).forEach(function(v){s.appendChild(new Option(v,v));});
+  }
+
+  function build(q,i){
+    var wrap=el("section","q"),panel=el("div","panel"),inputs=[];
+    wrap.id="q"+i;
+    panel.appendChild(el("h2","",q.tab+" <span style='font-weight:400;color:var(--muted)'>· "+q.obj+" · "+q.time+"</span>"));
+    panel.appendChild(el("div","",q.intro));
+    var sc=el("div","scroll"),t=el("table"),th=el("thead"),hr=el("tr");
+    q.cols.forEach(function(c){hr.appendChild(el("th","",c));});th.appendChild(hr);t.appendChild(th);
+    var tb=el("tbody");
+    q.rows.forEach(function(r,ri){
+      var tr=el("tr");
+      r.forEach(function(cell,ci){
+        var td=el("td");
+        if(typeof cell==="string"){td.innerHTML=cell;}
+        else{
+          var s=document.createElement("select");
+          s.setAttribute("aria-label","Row "+(ri+1)+", "+q.cols[ci]);
+          fillOptions(s,cell[0]);
+          var m=el("span","mark");td.appendChild(s);td.appendChild(m);
+          var o={sel:s,td:td,mark:m,ans:cell[1],list:cell[0]};inputs.push(o);
+          s.addEventListener("change",function(){td.className="";m.textContent="";});
+        }
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);sc.appendChild(t);panel.appendChild(sc);
+    var act=el("div","actions"),chk=el("button","btn primary","Check answers"),rst=el("button","btn secondary","Reset"),score=el("span","score");
+    chk.type=rst.type="button";score.setAttribute("role","status");score.setAttribute("aria-live","polite");
+    act.appendChild(chk);act.appendChild(rst);act.appendChild(score);panel.appendChild(act);
+    var rev=el("div","panel rev");rev.hidden=true;
+    rev.appendChild(el("h2","","Explanation"));
+    var ul=el("ul","exp");q.exp.forEach(function(x){ul.appendChild(el("li","",x));});rev.appendChild(ul);
+    wrap.appendChild(panel);wrap.appendChild(rev);
+
+    chk.addEventListener("click",function(){
+      var right=0;
+      inputs.forEach(function(x){
+        var ok=x.sel.value===x.ans;if(ok)right++;
+        x.td.className=ok?"right":"wrong";
+        x.mark.textContent=ok?"Correct":(x.sel.value?"Incorrect":"Not answered");
+      });
+      var n=inputs.length;
+      score.textContent=right+" of "+n+" correct. "+(right===n?"Full credit.":(right>=n*2/3?"Partial credit.":"Review the explanation and try again."));
+      rev.hidden=false;
+      state[i].tab.textContent=q.tab+(right===n?" ✓":"");
+      state[i].right=right;state[i].done=true;state[i].tries++;render();
+    });
+    function clearQ(){
+      inputs.forEach(function(x){fillOptions(x.sel,x.list);x.td.className="";x.mark.textContent="";});
+      score.textContent="";rev.hidden=true;
+    }
+    rst.addEventListener("click",function(){
+      clearQ();state[i].tab.textContent=q.tab;
+      state[i].right=0;state[i].done=false;render();
+    });
+    wrap.resetQ=clearQ;
+    return wrap;
+  }
+
+  function render(){
+    var tot=0,got=0,done=0,h="";
+    state.forEach(function(s){tot+=s.n;got+=s.right;if(s.done)done++;});
+    var pct=tot?Math.round(got/tot*100):0,all=done===state.length,pass=pct>=80;
+    var status=all?(pass?"Above the 80% practice target.":"Below the 80% practice target."):done+" of "+state.length+" questions checked.";
+    h+='<div class="big">'+got+' / '+tot+' points <small>('+pct+'%)</small></div>';
+    h+='<div class="bar"><div class="fill'+(pass&&all?' pass':'')+'" style="width:'+pct+'%"></div><div class="mk" title="80% target"></div></div>';
+    h+='<div>'+status+'</div><div class="chips">';
+    state.forEach(function(s){
+      h+='<span class="chip'+(s.done&&s.right===s.n?' full':'')+'">'+s.name+': '+(s.done?s.right+'/'+s.n:'–/'+s.n)+(s.tries?' · '+s.tries+(s.tries===1?' try':' tries'):'')+'</span>';
+    });
+    h+='</div><div class="actions">';
+    if(confirming){
+      h+='<span class="score">Reset all answers, scores and tries?</span><button type="button" class="btn primary" id="resetYes">Yes, reset</button><button type="button" class="btn secondary" id="resetNo">Cancel</button>';
+    }else{
+      h+='<button type="button" class="btn secondary" id="resetAll">Reset all</button>';
+    }
+    h+='</div><p class="note">1 point per correct drop-down. Unchecked questions count as 0. The 80% line is a practice benchmark, not LPI’s official scoring.</p>';
+    document.getElementById("board").innerHTML=h;
+    var ra=document.getElementById("resetAll"),ry=document.getElementById("resetYes"),rn=document.getElementById("resetNo");
+    if(ra)ra.addEventListener("click",function(){confirming=true;render();document.getElementById("resetYes").focus();});
+    if(rn)rn.addEventListener("click",function(){confirming=false;render();document.getElementById("resetAll").focus();});
+    if(ry)ry.addEventListener("click",resetAll);
+  }
+
+  function resetAll(){
+    state.forEach(function(s){
+      s.wrap.resetQ();s.tab.textContent=s.name;
+      s.right=0;s.done=false;s.tries=0;
+    });
+    confirming=false;show(0);render();
+    document.getElementById("resetAll").focus();
+    window.scrollTo(0,0);
+  }
+
+  function show(i){
+    state.forEach(function(s,k){
+      s.wrap.hidden=k!==i;
+      s.tab.setAttribute("aria-selected",k===i?"true":"false");
+    });
+  }
+
+  Q.forEach(function(q,i){
+    var b=el("button","tab",q.tab);b.type="button";b.setAttribute("role","tab");
+    b.addEventListener("click",function(){show(i);});
+    tabs.appendChild(b);
+    var w=build(q,i);qs.appendChild(w);
+    var cnt=0;q.rows.forEach(function(r){r.forEach(function(c){if(typeof c!=="string")cnt++;});});
+    state.push({tab:b,wrap:w,n:cnt,right:0,done:false,tries:0,name:q.tab});
+  });
+  document.getElementById("homeLink").addEventListener("click",function(e){
+    var progress=state.some(function(s){return s.done||s.tries>0;});
+    if(progress&&!confirm("Leave this page? Progress isn\u2019t saved and will be lost."))e.preventDefault();
+  });
+  show(0);render();
+})();
+</script>
+</body>
+</html>
